@@ -17,7 +17,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
-          submodules: recursive
           persist-credentials: false
       - run: cmake -S . -B build -G Ninja -DMMDB_BUILD_COMPONENT=OFF -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build --parallel 2
@@ -30,7 +29,24 @@ jobs:
             cmake --version
             c++ --version
             git rev-parse HEAD
-            git submodule status --recursive
+            dependency_path() {
+              python -c 'import json, sys; print(json.load(open("build/dependency-paths.json", encoding="utf-8"))[sys.argv[1]])' "$1"
+            }
+            record_dependency() {
+              printf '%s ' "$1"
+              git -C "$2" rev-parse HEAD
+            }
+            sdk=$(dependency_path sdk)
+            maxminddb=$(dependency_path maxminddb)
+            record_dependency pawn "$(dependency_path pawn)"
+            record_dependency sdk "$sdk"
+            record_dependency glm "$sdk/lib/glm"
+            record_dependency robin-hood-hashing "$sdk/lib/robin-hood-hashing"
+            record_dependency span-lite "$sdk/lib/span-lite"
+            record_dependency string-view-lite "$sdk/lib/string-view-lite"
+            record_dependency libmaxminddb "$maxminddb"
+            record_dependency libtap "$maxminddb/t/libtap"
+            record_dependency MaxMind-DB "$maxminddb/t/maxmind-db"
           } > benchmark-environment.txt
       - run: build/omp_mmdb_benchmark --iterations 100000 > benchmark.jsonl
       - run: python scripts/check_benchmark.py benchmark.jsonl
@@ -41,14 +57,16 @@ jobs:
           MAXORA_BASELINE: 661b8381f6397e21be54dfe6bd2ed3c4e2922b43
         run: |
           git worktree add --detach ../maxora-baseline "$MAXORA_BASELINE"
+          # This frozen Maxora revision uses its original dependency checkout.
           git -C ../maxora-baseline submodule update --init --recursive
           cmake -S ../maxora-baseline -B ../maxora-baseline/build -G Ninja -DMAXORA_BUILD_COMPONENT=OFF -DCMAKE_BUILD_TYPE=Release
           cmake --build ../maxora-baseline/build --target maxora_benchmark --parallel 2
       - name: Compare both architectures on the same runner
         run: |
+          fixtures=$(python -c 'import json; print(json.load(open("build/dependency-paths.json", encoding="utf-8"))["fixtures"])')
           python scripts/compare_benchmarks.py --baseline ../maxora-baseline/build/maxora_benchmark \
             --candidate build/omp_mmdb_benchmark --output-dir benchmark-comparison \
-            --fixtures lib/libmaxminddb/t/maxmind-db/test-data --iterations 10000 --trials 5
+            --fixtures "$fixtures" --iterations 10000 --trials 5
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: benchmark-evidence
@@ -67,7 +85,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          submodules: recursive
           persist-credentials: false
       - name: Build the Linux x86 Release benchmark
         run: |

@@ -1,6 +1,8 @@
 # Building and testing
 
-Use CMake 3.24 or newer and a C++20 toolchain. Clone the repository with recursive submodules or run `git submodule update --init --recursive` in an existing clone.
+Use Git, CMake 3.24 or newer and a C++20 toolchain. CMake uses FetchContent to retrieve open.mp SDK, the Pawn compiler and libmaxminddb at the full commits recorded in `cmake/Dependencies.cmake`. CMake also retrieves the nested dependencies, including the synthetic MaxMind-DB fixtures, at the commits pinned in the SDK and libmaxminddb trees.
+
+The default dependency location is `_deps/` in the build directory. After a successful online configuration, repeat the same configuration in that build directory with `-DFETCHCONTENT_FULLY_DISCONNECTED=ON` to work offline. Quote build-directory paths that contain spaces. CMake writes `dependency-paths.json` in the build directory for tooling that uses the resolved sources and fixtures. `MMDB_FIXTURE_DIR` can select a separate fixture directory. When reusing a cache previously configured with a different dependency root, including a pre-migration build, add `-U MMDB_FIXTURE_DIR` to the configure command to select the default fixture path again. A parent source override such as `FETCHCONTENT_SOURCE_DIR_LIBMAXMINDDB` must contain its nested dependency sources at the original relative paths.
 
 ## Windows x86
 
@@ -28,9 +30,9 @@ The stage contains the component under `components/` and the Pawn header under `
 
 ## Generated libmaxminddb reader
 
-CMake applies the IEEE 754 decoder substitutions and the cleanup fixes to a build-directory copy of `maxminddb.c`. Each substitution requires exactly one match and fails configuration if its expected source changes. Extending the existing generator keeps the reviewed submodule revision intact and avoids maintaining a separate fork or a source-patching step. [Audit 5.2.3B findings](https://github.com/itskoleban/omp-mmdb/issues/24#issuecomment-7114325886)
+CMake applies the IEEE 754 decoder substitutions and the cleanup fixes to a build-directory copy of `maxminddb.c` from the pinned upstream revision. Each substitution requires exactly one match and fails configuration if its expected source changes. [Audit 5.2.3B findings](https://github.com/itskoleban/omp-mmdb/issues/24#issuecomment-7114325886)
 
-The upstream libmaxminddb fixes belong in description metadata initialization and cleanup, and in Windows mapping acquisition, which should publish the view only after a successful `WSAStartup`. Drop the cleanup substitutions when a reviewed submodule update incorporates both fixes.
+The upstream libmaxminddb fixes belong in description metadata initialization and cleanup, and in Windows mapping acquisition, which should publish the view only after a successful `WSAStartup`. Drop the cleanup substitutions when a reviewed dependency update incorporates both fixes.
 
 ## Sanitizers and fuzzing
 
@@ -38,7 +40,7 @@ For Linux Clang, use `-DMMDB_SANITIZERS=ON -DMMDB_BUILD_FUZZERS=ON -DMMDB_BUILD_
 
 ## Real-server lifecycle integration
 
-The [build workflow](../.github/workflows/build.yml) compiles the pinned Pawn compiler and uses the [integration runner](../scripts/openmp_integration.py) to compile the example and run the packaged component under real open.mp. [Fixture provenance](../tests/FIXTURES.md).
+The [build workflow](../.github/workflows/build.yml) builds `pawncc` from `source/compiler` under the `pawn` path in `dependency-paths.json`. The [integration runner](../scripts/openmp_integration.py) compiles the example and runs the packaged component under real open.mp. Pass `--build-dir` to select the configured build directory for the fixtures. The runner defaults to `build/` under the source root. [Fixture provenance](../tests/FIXTURES.md).
 
 The integration records MMDB status codes inside the exit callbacks for filterscript reload and ordinary unload, and for `gmx`. It checks that replacement scripts start with empty namespaces and that the server exits normally. The store test checks that detaching one script releases its mapping and that clearing the service releases the remaining mappings when no snapshot owns them.
 

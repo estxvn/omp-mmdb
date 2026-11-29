@@ -15,7 +15,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          submodules: recursive
           persist-credentials: false
       - name: Validate candidate tag and download exact package
         env:
@@ -26,7 +25,10 @@ jobs:
           git fetch origin "refs/tags/$RC_TAG:refs/tags/$RC_TAG"
           SHA=$(git rev-parse "refs/tags/$RC_TAG^{commit}")
           git checkout --detach "$SHA"
-          git submodule update --init --recursive
+          if [[ -f .gitmodules ]]; then
+            echo "Use the historical soak workflow from $RC_TAG for this pre-FetchContent candidate." >&2
+            exit 1
+          fi
           gh release download "$RC_TAG" --pattern 'omp-mmdb-2.0.0-linux-x86.zip*' --dir dist
           python3 scripts/verify_package.py dist/omp-mmdb-2.0.0-linux-x86.zip --commit "$SHA"
           python3 -m zipfile -e dist/omp-mmdb-2.0.0-linux-x86.zip rc
@@ -35,15 +37,16 @@ jobs:
           cmake -S . -B build -G Ninja -DMMDB_BUILD_COMPONENT=OFF -DCMAKE_BUILD_TYPE=Release
           cmake --build build --parallel 2
           ctest --test-dir build --output-on-failure
-          cmake -S lib/compiler/source/compiler -B build-pawn -DCMAKE_C_FLAGS=-DPAWN_CELL_SIZE=32 -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+          pawn=$(python3 -c 'import json; print(json.load(open("build/dependency-paths.json", encoding="utf-8"))["pawn"])')
+          cmake -S "$pawn/source/compiler" -B build-pawn -DCMAKE_C_FLAGS=-DPAWN_CELL_SIZE=32 -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
           cmake --build build-pawn --parallel 2 --target pawncc
           python3 scripts/download_runtime.py --platform linux-x86 --out runtime.tar.gz
       - name: Short stress and runtime checks must pass before soak
         run: |
           build/omp_mmdb_benchmark --seconds 60 > pre-soak-stress.jsonl
-          python3 scripts/openmp_integration.py --server-archive runtime.tar.gz --component rc/components/MMDB.so --package-dir rc --pawncc build-pawn/pawncc --duration 30 --evidence pre-soak-runtime.json
+          python3 scripts/openmp_integration.py --build-dir build --server-archive runtime.tar.gz --component rc/components/MMDB.so --package-dir rc --pawncc build-pawn/pawncc --duration 30 --evidence pre-soak-runtime.json
       - name: Continuous runtime workload for 24 hours
-        run: python3 scripts/openmp_integration.py --server-archive runtime.tar.gz --component rc/components/MMDB.so --package-dir rc --pawncc build-pawn/pawncc --duration 86400 --evidence runtime-soak.json
+        run: python3 scripts/openmp_integration.py --build-dir build --server-archive runtime.tar.gz --component rc/components/MMDB.so --package-dir rc --pawncc build-pawn/pawncc --duration 86400 --evidence runtime-soak.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

@@ -19,7 +19,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          submodules: recursive
           persist-credentials: false
       - run: cmake -S . -B build -G Ninja -DMMDB_BUILD_COMPONENT=OFF -DMMDB_SANITIZERS=ON -DMMDB_BUILD_FUZZERS=ON -DCMAKE_BUILD_TYPE=Debug
       - run: cmake --build build --parallel 2
@@ -56,7 +55,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          submodules: recursive
           persist-credentials: false
       - name: Set a compatible ASLR entropy for the TSan shadow mapping
         run: sudo sysctl vm.mmap_rnd_bits=28

@@ -77,7 +77,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          submodules: recursive
           persist-credentials: false
       - name: Install Linux runtime prerequisites
         if: runner.os == 'Linux'
@@ -92,11 +91,14 @@ jobs:
         run: gh release download "$RC_TAG" --pattern 'omp-mmdb-2.0.0-${{ matrix.platform }}.zip*' --dir dist
       - run: python scripts/verify_package.py dist/omp-mmdb-2.0.0-${{ matrix.platform }}.zip --commit "$GITHUB_SHA"
       - run: python -m zipfile -e dist/omp-mmdb-2.0.0-${{ matrix.platform }}.zip rc
-      - run: |
-          cmake -S lib/compiler/source/compiler -B build-pawn -DCMAKE_C_FLAGS=-DPAWN_CELL_SIZE=32 -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+      - name: Resolve fixtures and compile the pinned Pawn compiler
+        run: |
+          cmake -S . -B build -DMMDB_BUILD_COMPONENT=OFF -DMMDB_BUILD_TESTS=OFF -DMMDB_BUILD_BENCHMARKS=OFF
+          pawn=$(python -c 'import json; print(json.load(open("build/dependency-paths.json", encoding="utf-8"))["pawn"])')
+          cmake -S "$pawn/source/compiler" -B build-pawn -DCMAKE_C_FLAGS=-DPAWN_CELL_SIZE=32 -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
           cmake --build build-pawn --config Release --parallel 2 --target pawncc
       - run: python scripts/download_runtime.py --platform ${{ matrix.platform }} --out ${{ matrix.runtime }}
-      - run: python scripts/openmp_integration.py --server-archive ${{ matrix.runtime }} --component ${{ matrix.binary }} --package-dir rc --pawncc ${{ matrix.pawncc }} --duration 10 --evidence rc-runtime-evidence.json
+      - run: python scripts/openmp_integration.py --build-dir build --server-archive ${{ matrix.runtime }} --component ${{ matrix.binary }} --package-dir rc --pawncc ${{ matrix.pawncc }} --duration 10 --evidence rc-runtime-evidence.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
