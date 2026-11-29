@@ -60,10 +60,11 @@ cmake --build ../build-maxora-baseline --target maxora_benchmark --config Releas
 cmake -S . -B build-perf -DCMAKE_BUILD_TYPE=Release \
   -DMMDB_BUILD_COMPONENT=OFF -DMMDB_BUILD_TESTS=OFF
 cmake --build build-perf --target omp_mmdb_benchmark --config Release
+fixtures=$(python3 -c 'import json; print(json.load(open("build-perf/dependency-paths.json", encoding="utf-8"))["fixtures"])')
 python3 scripts/compare_benchmarks.py \
   --baseline ../build-maxora-baseline/maxora_benchmark \
   --candidate build-perf/omp_mmdb_benchmark \
-  --fixtures lib/libmaxminddb/t/maxmind-db/test-data \
+  --fixtures "$fixtures" \
   --iterations 10000 --trials 5 --output-dir ../benchmark-comparison
 ```
 
@@ -99,6 +100,6 @@ touches metadata and may touch the search tree before the first query. Use
 licensed real data with a broad address sample for working-set measurements.
 Sparse padded fixtures can test address-space constraints.
 
-Record the date, OS, CPU, compiler and flags, exact source and submodule SHAs,
+Record the date, OS, CPU, compiler and flags, exact source and dependency SHAs,
 database checksums and sizes, address selection, commands and raw JSON. For
 current results and historical evidence, see [Performance](../docs/performance.md).

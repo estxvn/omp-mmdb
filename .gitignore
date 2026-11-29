@@ -1,7 +1,6 @@
 build*/
 cmake-build-*/
 out/
-lib/pawn-natives/
 *.obj
 *.o
 *.a

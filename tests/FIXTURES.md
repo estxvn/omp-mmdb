@@ -1,9 +1,10 @@
 # Synthetic MMDB fixtures
 
-Tests and benchmarks read selected synthetic databases from
-`lib/libmaxminddb/t/maxmind-db/test-data`. They contain test data, not a production
-GeoIP or GeoLite distribution. The recursive Git submodule commits pin their
-exact contents; see `git submodule status --recursive`.
+Tests and benchmarks read selected synthetic databases from the `test-data/`
+directory at MaxMind-DB commit `dc32db5525f9c42ab7006ab3f13c69330b814dd1`.
+FetchContent retrieves this pinned commit during configuration. CMake
+records the resolved `fixtures` path in the build directory's
+`dependency-paths.json`. The databases contain synthetic test data.
 
 Source: https://github.com/maxmind/MaxMind-DB
 

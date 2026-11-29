@@ -64,6 +64,7 @@ def main():
 	parser.add_argument("--server-dir", type=Path)
 	parser.add_argument("--component", required=True, type=Path)
 	parser.add_argument("--pawncc", type=Path)
+	parser.add_argument("--build-dir", type=Path, help="Configured CMake build containing dependency-paths.json (default: source root/build)")
 	parser.add_argument("--package-dir", type=Path, help="Use the installed include and example from this package tree")
 	parser.add_argument("--port", type=int, default=17779)
 	parser.add_argument("--dbip-city", type=Path, help="Uncompressed DB-IP City Lite provider file")
@@ -76,6 +77,11 @@ def main():
 	if not 1 <= args.port <= 65535:
 		parser.error("port must be in 1..65535")
 	root = Path(__file__).resolve().parents[1]
+	paths_file = (args.build_dir or root / "build") / "dependency-paths.json"
+	try:
+		fixture = Path(json.loads(paths_file.read_text(encoding="utf-8"))["fixtures"])
+	except (OSError, ValueError, KeyError, TypeError) as error:
+		parser.error(f"could not read the fixture path from {paths_file}: {error}")
 	package_root = args.package_dir.resolve() if args.package_dir else root
 	args.evidence = args.evidence.resolve()
 	args.evidence.parent.mkdir(parents=True, exist_ok=True)
@@ -125,7 +131,6 @@ def main():
 			artifact = runtime / "components" / ("MMDB.dll" if os.name == "nt" else "MMDB.so")
 			shutil.copy2(args.component.resolve(), artifact)
 			assert sha256(artifact) == result["component_sha256"]
-			fixture = root / "lib/libmaxminddb/t/maxmind-db/test-data"
 			shutil.copy2(fixture / "MaxMind-DB-test-decoder.mmdb", runtime / "scriptfiles/decoder.mmdb")
 			shutil.copy2(fixture / "MaxMind-DB-test-ipv4-24.mmdb", runtime / "scriptfiles/ipv4.mmdb")
 			shutil.copy2(fixture / "MaxMind-DB-test-ipv6-24.mmdb", runtime / "scriptfiles/ipv6.mmdb")

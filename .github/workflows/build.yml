@@ -31,7 +31,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          submodules: recursive
           persist-credentials: false
       - name: Install Linux x86 runtime and build prerequisites
         if: runner.os == 'Linux'
@@ -47,7 +46,8 @@ jobs:
         run: ctest --test-dir build -C Release --output-on-failure --output-junit tests.xml
       - name: Compile pinned Pawn compiler
         run: |
-          cmake -S lib/compiler/source/compiler -B build-pawn -DCMAKE_C_FLAGS=-DPAWN_CELL_SIZE=32 -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+          pawn=$(python -c 'import json; print(json.load(open("build/dependency-paths.json", encoding="utf-8"))["pawn"])')
+          cmake -S "$pawn/source/compiler" -B build-pawn -DCMAKE_C_FLAGS=-DPAWN_CELL_SIZE=32 -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
           cmake --build build-pawn --config Release --parallel 2 --target pawncc
       - name: Obtain digest-pinned official server
         run: python scripts/download_runtime.py --platform ${{ matrix.platform }} --out ${{ matrix.runtime }}
@@ -58,7 +58,7 @@ jobs:
           python scripts/verify_package.py dist/omp-mmdb-2.0.0-${{ matrix.platform }}.zip --commit "$GITHUB_SHA"
           python -m zipfile -e dist/omp-mmdb-2.0.0-${{ matrix.platform }}.zip packaged
       - name: Test the packaged component and compile its Pawn example in open.mp
-        run: python scripts/openmp_integration.py --server-archive ${{ matrix.runtime }} --component ${{ matrix.binary }} --package-dir packaged --pawncc ${{ matrix.pawncc }} --duration 10 --evidence runtime-evidence.json
+        run: python scripts/openmp_integration.py --build-dir build --server-archive ${{ matrix.runtime }} --component ${{ matrix.binary }} --package-dir packaged --pawncc ${{ matrix.pawncc }} --duration 10 --evidence runtime-evidence.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package-${{ matrix.platform }}

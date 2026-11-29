@@ -80,7 +80,7 @@ The [public include](include/omp_mmdb.inc) declares every native and tag. See th
 
 ## Building and Testing
 
-Initialize recursive submodules and use CMake 3.24 or newer. The component builds for Windows x86 and Linux x86. The CI suite also builds a core-only host configuration, compiles Pawn examples, exercises a packaged component in open.mp and runs sanitizers and fuzzers. [Build commands](docs/build.md) · [Release qualification](docs/production-readiness.md).
+Use Git and CMake 3.24 or newer. CMake retrieves the pinned dependencies during configuration. The component builds for Windows x86 and Linux x86. The CI suite also builds a core-only host configuration, compiles Pawn examples, exercises a packaged component in open.mp and runs sanitizers and fuzzers. [Build commands](docs/build.md) · [Release qualification](docs/production-readiness.md).
 
 ## Performance and Limitations
 
