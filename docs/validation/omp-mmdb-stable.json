@@ -1,91 +1,204 @@
 {
-  "source_commit": null,
-  "candidate_tag": null,
+  "source_commit": "3d88bad8fe8b499e5157e51f223f93eaaf7a7101",
+  "source_tree": "06507f75f5561ca7d6a178807530a1b0d7b1926c",
+  "candidate_tag": "v2.0.0-rc.2",
   "package_sha256": {
-    "windows-x86": null,
-    "linux-x86": null
+    "windows-x86": "e72167cc8aaeec7fdc9aa40aa21d2e15c08cdf174bdd5c722cce48d9f0af52ec",
+    "linux-x86": "1766b0004dbec21fff80d24e6aaa2a299749dde0efd2cbd6cbd619836aaeca03"
   },
   "gates": {
     "windows_x86_build": {
-      "status": "pending",
-      "source_commit": null,
-      "evidence": null
+      "status": "passed",
+      "verdict": "PASSED",
+      "source_commit": "3d88bad8fe8b499e5157e51f223f93eaaf7a7101",
+      "evidence": [
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329656784/job/141556321167"
+      ],
+      "scope": "Windows x86 build, CTest, and verified package stage."
     },
     "linux_x86_build": {
-      "status": "pending",
-      "source_commit": null,
-      "evidence": null
+      "status": "passed",
+      "verdict": "PASSED",
+      "source_commit": "3d88bad8fe8b499e5157e51f223f93eaaf7a7101",
+      "evidence": [
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329656784/job/141556321199"
+      ],
+      "scope": "Linux x86 build, CTest, and verified package stage."
     },
     "windows_x86_runtime": {
-      "status": "pending",
-      "source_commit": null,
-      "evidence": null
+      "status": "passed",
+      "verdict": "PASSED",
+      "source_commit": "3d88bad8fe8b499e5157e51f223f93eaaf7a7101",
+      "evidence": [
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329656784/job/141557412954"
+      ],
+      "scope": "Published Windows ZIP re-downloaded and tested in the pinned open.mp runtime."
     },
     "linux_x86_runtime": {
-      "status": "pending",
-      "source_commit": null,
-      "evidence": null
+      "status": "passed",
+      "verdict": "PASSED",
+      "source_commit": "3d88bad8fe8b499e5157e51f223f93eaaf7a7101",
+      "evidence": [
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329656784/job/141557412983",
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46456133334/job/141979525446"
+      ],
+      "scope": "Published Linux ZIP re-downloaded and tested in the pinned open.mp runtime. Official 24-hour Linux x86 published-package validation also passed."
     },
     "unit_native_tests": {
-      "status": "pending",
-      "source_commit": null,
-      "evidence": null
+      "status": "passed",
+      "verdict": "PASSED",
+      "source_commit": "3d88bad8fe8b499e5157e51f223f93eaaf7a7101",
+      "evidence": [
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329656784/job/141556321072",
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329656784/job/141556321087",
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329656784/job/141556321167",
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329656784/job/141556321199"
+      ],
+      "scope": "Windows and Linux core suites plus x86 CTest and Pawn boundary tests."
     },
     "asan_ubsan": {
-      "status": "pending",
-      "source_commit": null,
-      "evidence": null
+      "status": "passed",
+      "verdict": "PASSED",
+      "source_commit": "3d88bad8fe8b499e5157e51f223f93eaaf7a7101",
+      "evidence": [
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329656784/job/141556321068"
+      ],
+      "scope": "Sanitized CTest and 30-second mixed workload completed."
     },
     "tsan": {
-      "status": "pending",
-      "source_commit": null,
-      "evidence": null
+      "status": "passed",
+      "verdict": "PASSED",
+      "source_commit": "3d88bad8fe8b499e5157e51f223f93eaaf7a7101",
+      "evidence": [
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329656784/job/141556321084"
+      ],
+      "scope": "CTest and concurrent replacement workload under ThreadSanitizer completed."
     },
     "fuzz": {
-      "status": "pending",
-      "source_commit": null,
-      "evidence": null
+      "status": "passed",
+      "verdict": "PASSED",
+      "source_commit": "3d88bad8fe8b499e5157e51f223f93eaaf7a7101",
+      "evidence": [
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329656784/job/141556321068"
+      ],
+      "scope": "Both bounded libFuzzer targets completed against the exact source."
     },
     "stress": {
-      "status": "pending",
-      "source_commit": null,
-      "evidence": null
+      "status": "passed",
+      "verdict": "PASSED",
+      "source_commit": "3d88bad8fe8b499e5157e51f223f93eaaf7a7101",
+      "evidence": [
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329656784/job/141556321055",
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329656784/job/141556321068"
+      ],
+      "scope": "60-second source-bound mixed stress and sanitizer stress completed."
     },
     "benchmark_review": {
-      "status": "pending",
-      "source_commit": null,
-      "evidence": null
+      "status": "passed",
+      "verdict": "PASSED",
+      "source_commit": "3d88bad8fe8b499e5157e51f223f93eaaf7a7101",
+      "evidence": [
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329656784/job/141556321055",
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46330359343",
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329732692"
+      ],
+      "scope": "Same-runner historical comparison, short stress and provider measurements reviewed within their recorded environments."
     },
     "documentation_examples": {
-      "status": "pending",
-      "source_commit": null,
-      "evidence": null
+      "status": "passed",
+      "verdict": "PASSED",
+      "source_commit": "3d88bad8fe8b499e5157e51f223f93eaaf7a7101",
+      "evidence": [
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329656784/job/141557412954",
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329656784/job/141557412983"
+      ],
+      "scope": "The distributed Pawn example compiled in both published-asset runtime tests."
     },
     "package_verification": {
-      "status": "pending",
-      "source_commit": null,
-      "evidence": null
+      "status": "passed",
+      "verdict": "PASSED",
+      "source_commit": "3d88bad8fe8b499e5157e51f223f93eaaf7a7101",
+      "evidence": [
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329656784/job/141557350366"
+      ],
+      "scope": "Independent ZIP, detached checksum, asset digest, manifest, member and architecture checks."
     },
     "release_candidate_artifacts": {
-      "status": "pending",
-      "source_commit": null,
-      "evidence": null
+      "status": "passed",
+      "verdict": "PASSED",
+      "source_commit": "3d88bad8fe8b499e5157e51f223f93eaaf7a7101",
+      "evidence": [
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329656784/job/141557350366",
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329656784/job/141557412954",
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329656784/job/141557412983"
+      ],
+      "scope": "Official prerelease and both successful downloaded-asset tests at this tag and commit."
     },
     "security_review": {
-      "status": "pending",
-      "source_commit": null,
-      "evidence": null
+      "status": "passed",
+      "verdict": "PASSED",
+      "source_commit": "3d88bad8fe8b499e5157e51f223f93eaaf7a7101",
+      "evidence": [
+        "https://github.com/estxvn/omp-mmdb/pull/28#issuecomment-7259845647",
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46290314202",
+        "https://github.com/estxvn/omp-mmdb/actions/runs/46329656784",
+        "https://github.com/estxvn/omp-mmdb/issues/24",
+        "https://github.com/estxvn/omp-mmdb/issues/25",
+        "https://github.com/estxvn/omp-mmdb/issues/26"
+      ],
+      "scope": "Scoped candidate security and correctness review. The exact tree, runtime source, API, pins and audited controls were preserved. Relevant exact-candidate tests and current findings were reviewed. No known unresolved critical or high findings in the reviewed candidate evidence and repository inventory."
     }
   },
   "soak": {
-    "status": "pending",
-    "source_commit": null,
-    "duration_seconds": 0,
-    "environment": null,
-    "workload": null,
-    "evidence": null
+    "status": "passed",
+    "source_commit": "3d88bad8fe8b499e5157e51f223f93eaaf7a7101",
+    "duration_seconds": 86400.00861712401,
+    "environment": "Official GitHub Actions self-hosted Linux AMD64 Docker runner under WSL2 on Windows, with the published Linux x86 component and pinned open.mp v1.6.7.3218.",
+    "workload": "Continuous scripted Pawn integration workload exercising synthetic fixture queries, reload, failed reload, unloading, reuse, lifecycle cleanup and graceful shutdown.",
+    "evidence": [
+      "https://github.com/estxvn/omp-mmdb/actions/runs/46456133334",
+      "https://github.com/estxvn/omp-mmdb/actions/runs/46456133334/job/141979525446",
+      "https://github.com/estxvn/omp-mmdb/actions/runs/46456133334/artifacts/15508596966"
+    ],
+    "github_artifact_sha256": "3e727ca13bfa7dd0e18c4d2a80d3ca6865ef4e0dd337bfedd55d01d345147f03",
+    "local_observer_sha256": "1cbe165f1c3b861be3d6f9c83c7f8e23143fedf9fc727250c68ebb10e512b37b",
+    "component_sha256": "ff4a6e55be5e973caeaf613c1bfd8708eaa93623f8585392652611eceb45cfb4",
+    "runtime_archive_sha256": "0f7bfe70bb68ea780fe24a910b69412046e53d10feb65a9d4a9de8ff1f7f1329",
+    "completed_workload_markers": 86391,
+    "minimum_completed_direct_queries": 86390000,
+    "resident_memory_samples": 85566,
+    "initial_rss_bytes": 65277952,
+    "final_rss_bytes": 65277952,
+    "max_sampled_rss_bytes": 65282048,
+    "server_exit_code": 0,
+    "observer_limitations": "Live Windows event filter omitted power records because of UTC filter handling. An independent System log export and observer continuity corroborated uninterrupted workload. RSS is an aggregate of best-effort samples."
   },
-  "unresolved_critical_high": null,
-  "reviewer": null,
-  "reviewed_at": null
+  "provider_validation": {
+    "status": "passed",
+    "source_commit": "3d88bad8fe8b499e5157e51f223f93eaaf7a7101",
+    "scope": "Published x86 binaries exercised with DB-IP production Lite editions and official IPinfo public sample. Local retained licensed/account-edition MaxMind and IPinfo datasets were independently rehashed and tested on both x86 platforms. Linux full account-edition runtime was under QEMU. Official soak used synthetic fixtures.",
+    "evidence": [
+      "https://github.com/estxvn/omp-mmdb/actions/runs/46330359343",
+      "https://github.com/estxvn/omp-mmdb/actions/runs/46329732692",
+      "Prior rc2-validation-evidence.zip, SHA-256 8f2cb43df0a3d245000c53fb875ad3ae29ed46b608b2e45986df50bea1f2572a"
+    ],
+    "provenance_limit": "The four account-edition files had no provider-signed digest or original download receipt in the preserved evidence. The recorded identities and outcomes bind the tested bytes to those declared datasets."
+  },
+  "unresolved_critical_high": 0,
+  "reviewer": "OpenAI Codex (automated engineering evidence review)",
+  "reviewed_at": "2026-12-01T16:20:52Z",
+  "final_engineering_review": {
+    "status": "completed",
+    "kind": "automated evidence review",
+    "human_approval": "accepted",
+    "maintainer_acceptance": {
+      "status": "accepted",
+      "maintainer": "estxvn",
+      "accepted_on": "2026-12-01",
+      "recorded_at": "2026-12-01T16:28:26Z",
+      "scope": "Reviewed and accepted the automated engineering verdict, qualification results and documented limitations. Approved the exact qualified v2.0.0-rc.2 candidate for stable promotion.",
+      "source": "Explicit maintainer instruction in the release preparation conversation."
+    },
+    "publication_authorization": "pending separate explicit maintainer authorization for stable publication"
+  }
 }
